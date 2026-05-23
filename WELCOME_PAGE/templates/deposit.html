@@ -139,6 +139,12 @@
         transition: color 0.2s;
     }
     .tx-card .back-link:hover { color: var(--primary); }
+
+    @media (max-width: 480px) {
+        .tx-card { padding: 1.5rem 1.25rem; }
+        .tx-card h2 { font-size: 20px; }
+        .tx-card .balance-display strong { font-size: 17px; }
+    }
 </style>
 
 <div class="tx-wrapper">

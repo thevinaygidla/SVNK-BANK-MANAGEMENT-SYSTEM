@@ -1,0 +1,5 @@
+﻿Django==6.0.5
+python-decouple==3.8
+certifi==2026.5.20
+gunicorn==26.0.0
+whitenoise==6.12.0
