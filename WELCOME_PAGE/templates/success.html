@@ -1,0 +1,171 @@
+{%extends "base.html"%}
+
+{%block title%}
+<title>Success - SVNK Bank Management System</title>
+{%endblock%}
+{% block content %}
+<style>
+    @keyframes checkDraw {
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes bounceIn {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.15); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+        0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
+    }
+    @keyframes shimmerWide {
+        0% { background-position: -200% center; }
+        100% { background-position: 200% center; }
+    }
+
+    .success-wrapper {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - var(--header-height));
+        padding: 2rem 1rem;
+        position: relative;
+    }
+    .success-wrapper::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%);
+        top: -200px;
+        pointer-events: none;
+    }
+
+    .success-card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 3rem 2.5rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid rgba(226,232,240,0.5);
+        text-align: center;
+        position: relative;
+        animation: scaleIn 0.5s ease both;
+        overflow: hidden;
+    }
+    .success-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--success), #34d399, #10b981);
+        background-size: 200% auto;
+        animation: shimmerWide 3s linear infinite;
+    }
+
+    .success-icon {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--success-bg), #d1fae5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55) both;
+        position: relative;
+    }
+    .success-icon svg {
+        width: 44px;
+        height: 44px;
+        stroke: var(--success);
+        stroke-width: 3;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .success-icon svg path {
+        stroke-dasharray: 30;
+        stroke-dashoffset: 30;
+        animation: checkDraw 0.5s ease 0.4s forwards;
+    }
+
+    .success-message {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #065f46;
+        margin-bottom: 0.5rem;
+        animation: fadeUp 0.5s ease 0.3s both;
+    }
+    .success-description {
+        font-size: 0.95rem;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.5s ease 0.4s both;
+    }
+
+    .success-card .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: #fff;
+        text-decoration: none;
+        padding: 13px 32px;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 15px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(79,70,229,0.2);
+        animation: fadeUp 0.5s ease 0.5s both;
+    }
+    .success-card .btn-back:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(79,70,229,0.3);
+    }
+
+    /* Confetti dots */
+    .confetti {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        animation: confettiFall 1.5s ease-in-out infinite;
+    }
+    .confetti:nth-child(1) { top: 20%; left: 10%; background: var(--success); animation-delay: 0s; }
+    .confetti:nth-child(2) { top: 30%; right: 15%; background: var(--accent); animation-delay: 0.2s; }
+    .confetti:nth-child(3) { top: 15%; right: 30%; background: var(--primary); animation-delay: 0.4s; }
+    .confetti:nth-child(4) { top: 40%; left: 20%; background: #34d399; animation-delay: 0.6s; }
+</style>
+
+<div class="success-wrapper">
+    <div class="success-card">
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+        <div class="confetti"></div>
+
+        <div class="success-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        <div class="success-message">All Done!</div>
+        <div class="success-description">
+            Your form has been submitted successfully.<br>
+            We'll get back to you shortly.
+        </div>
+        <a href="{% url 'home' %}" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

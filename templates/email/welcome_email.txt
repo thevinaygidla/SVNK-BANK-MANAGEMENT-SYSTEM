@@ -1,0 +1,14 @@
+Congrats {{ first_name }} {{ last_name }},
+
+Your account has been successfully created at SVNK Bank Management System.
+
+Here are your account details:
+Name: {{ first_name }} {{ last_name }}
+Email: {{ email }}
+Account Number: {{ account_number }}
+
+Please login to your dashboard:
+{{ login_url }}
+
+Thanks,
+SVNK Bank Management System Team

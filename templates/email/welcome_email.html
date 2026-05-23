@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <body>
+    <p>Congrats <strong>{{ first_name }} {{ last_name }}</strong>,</p>
+
+    <p>Your account has been <strong>successfully created</strong> at <strong>SVNK Bank Management System</strong>.</p>
+
+    <h4>Account details</h4>
+    <ul>
+      <li><strong>Name:</strong> {{ first_name }} {{ last_name }}</li>
+      <li><strong>Email:</strong> {{ email }}</li>
+      <li><strong>Account Number:</strong> {{ account_number }}</li>
+    </ul>
+
+    <p>Please <a href="{{ login_url }}">click here to login</a> to your dashboard.</p>
+
+    <p>Thanks,<br/>SVNK Bank Management System Team</p>
+  </body>
+</html>

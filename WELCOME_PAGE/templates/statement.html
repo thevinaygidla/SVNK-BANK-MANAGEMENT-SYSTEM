@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .stmt-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 2rem 1rem 3rem;
+        min-height: calc(100vh - var(--header-height));
+    }
+    .stmt-card {
+        width: 100%;
+        max-width: 920px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 2rem 2rem 2.5rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid rgba(226,232,240,0.5);
+        animation: fadeUp 0.5s ease both;
+    }
+    .stmt-card h2 {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.15rem;
+    }
+    .stmt-card .stmt-sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+    }
+    .stmt-card .balance-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--muted);
+        padding: 8px 16px;
+        background: var(--bg);
+        border-radius: var(--radius-sm);
+        margin-bottom: 1.5rem;
+    }
+    .stmt-card .balance-line strong {
+        font-size: 18px;
+        color: var(--success);
+        font-weight: 800;
+        font-family: var(--font-display);
+    }
+
+    /* Filters */
+    .stmt-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: flex-end;
+        padding: 1.25rem;
+        background: var(--bg);
+        border-radius: var(--radius-sm);
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border);
+    }
+    .stmt-filters .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .stmt-filters .filter-group label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .stmt-filters select,
+    .stmt-filters input {
+        padding: 8px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        background: var(--surface);
+        color: var(--text);
+        transition: border-color 0.2s;
+    }
+    .stmt-filters select:focus,
+    .stmt-filters input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.08);
+    }
+    .stmt-filters .btn-filter {
+        padding: 8px 20px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .stmt-filters .btn-filter:hover { background: var(--primary-dark); }
+    .stmt-filters .btn-download {
+        padding: 8px 20px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 13px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .stmt-filters .btn-download:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* Table */
+    .stmt-table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+    }
+    .stmt-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    .stmt-table thead th {
+        background: var(--bg);
+        color: var(--text-secondary);
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .stmt-table tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+    }
+    .stmt-table tbody tr:last-child td { border-bottom: none; }
+    .stmt-table tbody tr:hover { background: #faf9ff; }
+    .stmt-table tbody tr:nth-child(even) { background: rgba(79,70,229,0.02); }
+    .stmt-table tbody tr:nth-child(even):hover { background: #faf9ff; }
+
+    .stmt-table .type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .stmt-table .type-badge.deposit {
+        background: var(--success-bg);
+        color: #065f46;
+    }
+    .stmt-table .type-badge.withdrawal {
+        background: var(--danger-bg);
+        color: #991b1b;
+    }
+    .stmt-table .amount-credit { color: var(--success); font-weight: 700; }
+    .stmt-table .amount-debit { color: var(--danger); font-weight: 700; }
+
+    .stmt-table .empty-row td {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted-light);
+        font-size: 15px;
+    }
+
+    @media (max-width: 700px) {
+        .stmt-card { padding: 1.25rem; }
+        .stmt-filters { flex-direction: column; align-items: stretch; }
+        .stmt-table thead th, .stmt-table tbody td { padding: 8px 10px; font-size: 13px; }
+    }
+</style>
+
+<div class="stmt-wrapper">
+    <div class="stmt-card">
+        <h2>Transaction Statement</h2>
+        <p class="stmt-sub">View your complete transaction history</p>
+        <div class="balance-line">Available balance: <strong>&#8377;{{ balance }}</strong></div>
+
+        <form class="stmt-filters" method="get" action="{% url 'statement' %}">
+            <div class="filter-group">
+                <label>Period</label>
+                {{ form.choice }}
+            </div>
+            <div class="filter-group">
+                <label>Month</label>
+                {{ form.month }}
+            </div>
+            <div class="filter-group">
+                <label>Year</label>
+                {{ form.year }}
+            </div>
+            <div class="filter-group">
+                <label>From</label>
+                {{ form.date_from }}
+            </div>
+            <div class="filter-group">
+                <label>To</label>
+                {{ form.date_to }}
+            </div>
+            <button type="submit" class="btn-filter">Filter</button>
+            <button type="submit" name="download" value="1" class="btn-download">CSV</button>
+        </form>
+
+        <div class="stmt-table-wrap">
+            <table class="stmt-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <span class="type-badge {% if tx.tx_type == 'deposit' %}deposit{% else %}withdrawal{% endif %}">
+                                    {{ tx.get_tx_type_display }}
+                                </span>
+                            </td>
+                            <td class="{% if tx.tx_type == 'deposit' %}amount-credit{% else %}amount-debit{% endif %}">
+                                {% if tx.tx_type == 'deposit' %}+{% else %}-{% endif %} &#8377;{{ tx.amount }}
+                            </td>
+                            <td>&#8377;{{ tx.balance_after }}</td>
+                            <td>{{ tx.description }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr class="empty-row">
+                            <td colspan="5">No transactions found</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if transactions.paginator.num_pages > 1 %}
+        <div class="pagination">
+            <span class="step-links">
+                {% if transactions.has_previous %}
+                    <a href="?page=1">&laquo; First</a>
+                    <a href="?page={{ transactions.previous_page_number }}">&lsaquo; Prev</a>
+                {% endif %}
+                <span class="current">Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</span>
+                {% if transactions.has_next %}
+                    <a href="?page={{ transactions.next_page_number }}">Next &rsaquo;</a>
+                    <a href="?page={{ transactions.paginator.num_pages }}">Last &raquo;</a>
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.pagination {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 14px;
+}
+.pagination .step-links { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.pagination a {
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.pagination a:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(79,70,229,0.04);
+}
+.pagination .current {
+    color: var(--muted);
+    font-size: 13px;
+}
+</style>
+{% endblock %}

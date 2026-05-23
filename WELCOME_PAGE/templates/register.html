@@ -1,0 +1,370 @@
+{%extends "base.html"%}
+
+{%block title%}
+<title>Create Account - SVNK Bank Management System</title>
+{%endblock%}
+{% block content %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: calc(100vh - var(--header-height));
+        padding: 2rem 1rem 3rem;
+        position: relative;
+    }
+    .auth-wrapper::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(79,70,229,0.06) 0%, transparent 70%);
+        top: -200px;
+        right: -80px;
+        pointer-events: none;
+        animation: float 10s ease-in-out infinite;
+    }
+    .auth-wrapper::after {
+        content: '';
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245,158,11,0.05) 0%, transparent 70%);
+        bottom: -100px;
+        left: -60px;
+        pointer-events: none;
+        animation: float 12s ease-in-out infinite reverse;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 560px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 2.5rem 2rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid rgba(226,232,240,0.5);
+        position: relative;
+        animation: scaleIn 0.5s ease both;
+        overflow: hidden;
+    }
+    .auth-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), #7c3aed, var(--accent));
+    }
+
+    .auth-card .brand-mini {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 1.25rem;
+    }
+    .auth-card .brand-mini .logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        font-family: var(--font-display);
+    }
+    .auth-card .brand-mini span {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 18px;
+        color: var(--text);
+    }
+    .auth-card .brand-mini span em { color: var(--primary); font-style: normal; }
+
+    .auth-card h2 {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text);
+        text-align: center;
+        margin-bottom: 0.15rem;
+    }
+    .auth-card .subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-card .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .auth-card .form-row.full { grid-template-columns: 1fr; }
+
+    .auth-card .form-group {
+        margin-bottom: 1rem;
+    }
+    .auth-card .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 0.35rem;
+    }
+    .auth-card .form-group .input-wrap {
+        position: relative;
+    }
+    .auth-card .form-group input,
+    .auth-card .form-group select,
+    .auth-card .form-group textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.25s ease;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .auth-card .form-group input:focus,
+    .auth-card .form-group select:focus,
+    .auth-card .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: var(--surface);
+        box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+    }
+    .auth-card .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .auth-card .radio-group {
+        display: flex;
+        gap: 16px;
+        padding-top: 8px;
+    }
+    .auth-card .radio-group label {
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+    .auth-card .radio-group input[type="radio"] {
+        width: auto;
+        accent-color: var(--primary);
+    }
+
+    .auth-card .messages {
+        margin-bottom: 1.25rem;
+    }
+    .auth-card .messages .message-item {
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .auth-card .messages .message-item.success {
+        background: var(--success-bg);
+        color: #065f46;
+        border-left: 3px solid var(--success);
+    }
+    .auth-card .messages .message-item.error {
+        background: var(--danger-bg);
+        color: #991b1b;
+        border-left: 3px solid var(--danger);
+    }
+
+    .auth-card .btn-primary {
+        flex: 1;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(79,70,229,0.2);
+    }
+    .auth-card .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 25px rgba(79,70,229,0.3);
+    }
+    .auth-card .btn-secondary {
+        flex: 1;
+        padding: 13px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 15px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    .auth-card .btn-secondary:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: rgba(79,70,229,0.04);
+    }
+
+    .auth-card .btn-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 1rem;
+    }
+
+    .auth-card .footer-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 14px;
+        color: var(--muted);
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+    }
+    .auth-card .footer-link a {
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .auth-card .footer-link a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+    .auth-note {
+        text-align: center;
+        margin-top: 0.75rem;
+        font-size: 13px;
+        color: var(--muted-light);
+        animation: fadeIn 0.6s ease 0.4s both;
+    }
+
+    @media (max-width: 600px) {
+        .auth-card .form-row { grid-template-columns: 1fr; }
+        .auth-card { padding: 1.5rem 1.25rem; }
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand-mini">
+            <div class="logo">S</div>
+            <span>SVNK <em>Bank</em></span>
+        </div>
+
+        <h2>Open an Account</h2>
+        <p class="subtitle">Join SVNK Bank Management System in minutes</p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message-item {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input id="first_name" type="text" name="first_name" value="{{ first_name|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input id="last_name" type="text" name="last_name" value="{{ last_name|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" value="{{ email|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="account_type">Account Type</label>
+                    <select id="account_type" name="account_type" required>
+                        <option value="">Select type</option>
+                        <option value="savings" {% if account_type == 'savings' %}selected{% endif %}>Savings</option>
+                        <option value="current" {% if account_type == 'current' %}selected{% endif %}>Current</option>
+                        <option value="salary" {% if account_type == 'salary' %}selected{% endif %}>Salary</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="gender" value="male" {% if gender == 'male' %}checked{% endif %} required> Male</label>
+                        <label><input type="radio" name="gender" value="female" {% if gender == 'female' %}checked{% endif %}> Female</label>
+                        <label><input type="radio" name="gender" value="other" {% if gender == 'other' %}checked{% endif %}> Other</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dob">Birth Date</label>
+                    <input id="dob" type="date" name="dob" value="{{ dob|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input id="phone" type="tel" name="phone" value="{{ phone|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="password2">Confirm Password</label>
+                    <input id="password2" type="password" name="password2" required>
+                </div>
+            </div>
+
+            <div class="form-row full">
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" required>{{ address|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input id="city" type="text" name="city" value="{{ city|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="postal_code">Postal Code</label>
+                    <input id="postal_code" type="text" name="postal_code" value="{{ postal_code|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn-primary">Create Account</button>
+                <button type="reset" class="btn-secondary">Clear</button>
+            </div>
+        </form>
+
+        <div class="footer-link">
+            Already registered? <a href="{% url 'login' %}">Sign In</a>
+        </div>
+    </div>
+</div>
+
+<div class="auth-note">Click the logo to return to the Home page.</div>
+{% endblock %}

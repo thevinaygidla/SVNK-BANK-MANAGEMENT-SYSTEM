@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}
+<title>Dashboard - SVNK Bank Management System</title>
+{% endblock %}
+{% load static %}
+{% block content %}
+<style>
+.dashboard-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 3rem;
+    min-height: calc(100vh - var(--header-height));
+    position: relative;
+}
+.dashboard-wrapper::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,70,229,0.05) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+}
+
+.dashboard-inner {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Account Card */
+.account-card {
+    background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 50%, #a855f7 100%);
+    border-radius: 24px;
+    padding: 2rem 2rem 1.75rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(79,70,229,0.25);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+}
+.account-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+}
+.account-card .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    position: relative;
+}
+.account-card .card-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.account-card .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+    backdrop-filter: blur(4px);
+}
+.account-card .card-user .name {
+    font-weight: 700;
+    font-size: 16px;
+    opacity: 0.95;
+}
+.account-card .card-user .status {
+    font-size: 12px;
+    opacity: 0.7;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+}
+.account-card .card-user .status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+}
+.account-card .card-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    opacity: 0.8;
+    letter-spacing: 1px;
+}
+.account-card .balance-section {
+    position: relative;
+}
+.account-card .balance-label {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 4px;
+}
+.account-card .balance-amount {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 36px;
+    letter-spacing: -1px;
+    animation: countUp 0.6s ease 0.3s both;
+}
+.account-card .card-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease 0.15s both;
+}
+.quick-actions .action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 16px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+}
+.quick-actions .action-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+.quick-actions .action-btn .icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    transition: all 0.3s;
+}
+.quick-actions .action-btn:nth-child(1) .icon-box {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: var(--primary);
+}
+.quick-actions .action-btn:nth-child(2) .icon-box {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #d97706;
+}
+.quick-actions .action-btn:nth-child(3) .icon-box {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #059669;
+}
+.quick-actions .action-btn:hover .icon-box {
+    background: var(--primary) !important;
+    color: #fff !important;
+}
+.quick-actions .action-btn .label {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+}
+.quick-actions .action-btn .desc {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Info Cards */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    animation: fadeUp 0.6s ease 0.3s both;
+}
+.info-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.3s;
+}
+.info-card:hover { box-shadow: var(--shadow-md); }
+.info-card .info-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+.info-card .info-value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--text);
+}
+
+@media (max-width: 600px) {
+    .account-card { padding: 1.5rem; }
+    .account-card .balance-amount { font-size: 28px; }
+    .quick-actions { grid-template-columns: 1fr; }
+    .quick-actions .action-btn { flex-direction: row; padding: 16px 20px; }
+    .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="dashboard-inner">
+        <!-- Account Card -->
+        <div class="account-card">
+            <div class="card-top">
+                <div class="card-user">
+                    <div class="avatar">{{ user.first_name|first|upper }}</div>
+                    <div>
+                        <div class="name">{{ user.first_name }} {{ user.last_name }}</div>
+                        <div class="status">Account Active</div>
+                    </div>
+                </div>
+                <div class="card-brand">SVNK</div>
+            </div>
+            <div class="balance-section">
+                <div class="balance-label">Available Balance</div>
+                <div class="balance-amount">&#8377;{{ balance|default:"0" }}</div>
+            </div>
+            <div class="card-footer">
+                <span>Acc: {{ user.email|truncatechars:20 }}</span>
+                <span>SVNK Bank</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="{% url 'deposit' %}" class="action-btn">
+                <div class="icon-box">&uarr;</div>
+                <div>
+                    <div class="label">Deposit</div>
+                    <div class="desc">Add funds</div>
+                </div>
+            </a>
+            <a href="{% url 'withdraw' %}" class="action-btn">
+                <div class="icon-box">&darr;</div>
+                <div>
+                    <div class="label">Withdraw</div>
+                    <div class="desc">Pull funds</div>
+                </div>
+            </a>
+            <a href="{% url 'statement' %}" class="action-btn">
+                <div class="icon-box">&#9776;</div>
+                <div>
+                    <div class="label">Statement</div>
+                    <div class="desc">View history</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-label">Member Since</div>
+                <div class="info-value">{{ user.date_joined|date:"M Y" }}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">Account Number</div>
+                <div class="info-value" style="font-size:16px;">{{ user.email|truncatechars:20 }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

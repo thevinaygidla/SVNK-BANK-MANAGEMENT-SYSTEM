@@ -1,0 +1,198 @@
+{%extends "base.html"%}
+
+{%block title%}
+<title>Contact Us - SVNK Bank Management System</title>
+{%endblock%}
+
+{% block content %}
+<style>
+    .contact-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: calc(100vh - var(--header-height));
+        padding: 2.5rem 1rem 3rem;
+        position: relative;
+    }
+    .contact-wrapper::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(79,70,229,0.05) 0%, transparent 70%);
+        top: -200px;
+        left: -100px;
+        pointer-events: none;
+    }
+    .contact-wrapper::after {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245,158,11,0.04) 0%, transparent 70%);
+        bottom: -100px;
+        right: -60px;
+        pointer-events: none;
+    }
+
+    .contact-card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 2.5rem 2rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid rgba(226,232,240,0.5);
+        position: relative;
+        animation: scaleIn 0.45s ease both;
+        overflow: hidden;
+    }
+    .contact-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), #7c3aed, var(--accent));
+    }
+
+    .contact-card .icon-header {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+    .contact-card .icon-header svg {
+        width: 26px;
+        height: 26px;
+        color: var(--primary);
+    }
+
+    .contact-card h2 {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--text);
+        text-align: center;
+        margin-bottom: 0.15rem;
+    }
+    .contact-card .subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 1.75rem;
+    }
+
+    .contact-form {
+        display: grid;
+        gap: 1.25rem;
+    }
+    .contact-form .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .contact-form .form-group label {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 0.35rem;
+    }
+    .contact-form .form-group input,
+    .contact-form .form-group textarea {
+        padding: 12px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.25s ease;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .contact-form .form-group input:focus,
+    .contact-form .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: var(--surface);
+        box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+    }
+    .contact-form .form-group input::placeholder,
+    .contact-form .form-group textarea::placeholder {
+        color: var(--muted-light);
+    }
+    .contact-form .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .contact-card .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: white;
+        font-weight: 700;
+        font-size: 16px;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(79,70,229,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .contact-card .btn-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 25px rgba(79,70,229,0.3);
+    }
+
+    @media (max-width: 480px) {
+        .contact-card { padding: 1.5rem 1.25rem; }
+    }
+</style>
+
+<div class="contact-wrapper">
+    <div class="contact-card">
+        <div class="icon-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+            </svg>
+        </div>
+
+        <h2>Get in Touch</h2>
+        <p class="subtitle">We'd love to hear from you</p>
+
+        <form class="contact-form" action="{% url 'contactus' %}" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Name *</label>
+                <input id="name" name="name" placeholder="Your name" type="text" required value="{{ name|default:'' }}" />
+            </div>
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input id="email" name="email" placeholder="Your email" type="email" required value="{{ email|default:'' }}" />
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" placeholder="+91" type="text" value="{{ phone|default:'' }}" />
+            </div>
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" placeholder="Your message" required>{{ message|default:'' }}</textarea>
+            </div>
+            <button class="btn-submit" type="submit">
+                Send Message
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
